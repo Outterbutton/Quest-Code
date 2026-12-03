@@ -207,7 +207,7 @@ public class Quest {
     private final Kategorie kategorie;
     private final List<QuestZiel> ziele = new ArrayList<QuestZiel>();
     private final List<Quest> voraussetzungen = new ArrayList<Quest>();
-    private final ZielGruppe hauptZielGruppe = new ZielGruppe(Zielmodus.ALLE);
+    private ZielGruppe hauptZielGruppe = new ZielGruppe(Zielmodus.ALLE);
 
     private Status status = Status.VERFUEGBAR;
     private Schwierigkeit schwierigkeit = Schwierigkeit.NORMAL;
@@ -247,13 +247,14 @@ public class Quest {
     public Quest(String titel, String beschreibung, Kategorie kategorie,
                  Zielmodus modus, List<QuestZiel> ziele) {
         this(titel, beschreibung, kategorie);
+        if (modus == null) throw new IllegalArgumentException("Zielmodus darf nicht null sein.");
+        hauptZielGruppe = new ZielGruppe(modus);
         if (ziele != null) {
-            for (QuestZiel ziel : ziele) zielHinzufuegen(ziel);
-        }
-        // Der Modus wird auf die Wurzelgruppe übertragen.
-        if (modus != Zielmodus.ALLE) {
-            throw new IllegalArgumentException(
-                    "Für kombinierte Zielbedingungen bitte eine ZielGruppe verwenden.");
+            for (QuestZiel ziel : ziele) {
+                if (ziel == null) throw new IllegalArgumentException("Ziel darf nicht null sein.");
+                this.ziele.add(ziel);
+                hauptZielGruppe.zielHinzufuegen(ziel);
+            }
         }
     }
 
